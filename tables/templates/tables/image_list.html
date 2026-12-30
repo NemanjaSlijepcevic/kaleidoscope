@@ -106,7 +106,10 @@
         var last = 0;
 
         function sendHeight() {
-            var height = document.documentElement.scrollHeight;
+            // Measure the content, not documentElement.scrollHeight: that is
+            // never less than the frame itself, so the frame could grow but
+            // not shrink again after a long list was replaced by a shorter one.
+            var height = Math.ceil(document.body.getBoundingClientRect().height);
             if (height === last) { return; }
             last = height;
             window.parent.postMessage({ frameHeight: height }, target);
