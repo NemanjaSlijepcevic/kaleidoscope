@@ -278,6 +278,18 @@ table thead th,
     margin-top: 0;
 }
 
+/* Bootstrap marks its dark theme "color-scheme: dark". The outer page declares
+ * none, and when the two differ the browser paints an opaque, near-black sheet
+ * behind the frame instead of letting the page show through. Only the root
+ * element decides that, so the controls can still be told they are dark. */
+:root.kg-embedded {
+    color-scheme: normal;
+}
+
+:root.kg-embedded[data-theme="dark"] body {
+    color-scheme: dark;
+}
+
 /* ===========================================================================
  * Navbar (standalone only)
  * ======================================================================== */
