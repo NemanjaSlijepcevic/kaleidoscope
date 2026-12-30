@@ -6,12 +6,35 @@
     --photo-scrim-strong: rgba(8, 10, 14, 0.8);
 }
 
+/* A scrollbar in the frame narrows the pictures, which shortens the page, which
+ * removes the scrollbar, which widens them again: the height never settles.
+ * Drawing none ends the loop; the frame can still scroll if it has to. */
+:root.kg-embedded {
+    scrollbar-width: none;
+}
+
+/* Keeps child margins inside the body, whose height the frame reports. */
+.kg-embedded body {
+    display: flow-root;
+}
+
+/* The old pictures stay in place, dimmed, until the new ones arrive. Hiding
+ * them would collapse the page - and the frame around it - on every request. */
 #image-gallery {
     display: flex !important;
+    transition: opacity 0.15s ease;
 }
 
 #image-gallery.loading {
-    display: none !important;
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* Takes no room of its own, so nothing below it jumps. */
+#loading-spinner.loading {
+    position: relative;
+    z-index: 1;
+    height: 0;
 }
 
 /* --- cards -------------------------------------------------------------- */

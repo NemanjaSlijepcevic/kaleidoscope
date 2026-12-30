@@ -24,6 +24,7 @@ document.addEventListener("DOMContentLoaded", function () {
         : null;
     let currentImages = [];
     let currentIndex = 0;
+    let activeRequest = null;
     let lastPageState = { hasNext: false, currentPage: 1, totalPages: 1 };
     
     if (!form || !resultContainer || !authorSelect || !placeSelect || !yearSelect
@@ -101,6 +102,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     function fetchAndRenderImages(page = 1) {
+        // Only the newest request may fill the gallery: a slow older answer
+        // would otherwise overwrite it with the wrong page or search result.
+        if (activeRequest) { activeRequest.abort(); }
+        const request = new AbortController();
+        activeRequest = request;
         showSpinner();
     
         const params = new URLSearchParams();
@@ -136,7 +142,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         fetch(window.location.pathname + "?" + params.toString(), {
-            headers: { "X-Requested-With": "XMLHttpRequest" }
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            signal: request.signal
         })
         .then(response => response.json())
         .then(data => {
@@ -148,8 +155,12 @@ document.addEventListener("DOMContentLoaded", function () {
             };
             renderPagination();
         })
-        .catch(error => console.error("Error fetching images:", error))
-        .finally(() => hideSpinner());
+        .catch(error => {
+            if (error.name !== "AbortError") { console.error("Error fetching images:", error); }
+        })
+        .finally(() => {
+            if (activeRequest === request) { hideSpinner(); }
+        });
     }
 
     // Kept separate from the fetch so the "..." button can re-render the bars
